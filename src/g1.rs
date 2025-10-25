@@ -28,7 +28,7 @@ cfg_if::cfg_if! {
 use sp1_lib::{bls12381::decompress_pubkey, syscall_bls12381_add, syscall_bls12381_double};
 
 #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))]
-use ziskos::{add_bls12_381_ptr, dbl_bls12_381_ptr};
+use ziskos::zisklib::{add_bls12_381_ptr, dbl_bls12_381_ptr};
 
 /// This is an element of $\mathbb{G}_1$ represented in the affine coordinate space.
 /// It is ideal to keep elements in this representation to reduce memory usage and

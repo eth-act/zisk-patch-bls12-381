@@ -18,9 +18,7 @@ use {
 };
 
 #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))]
-use {
-    ziskos::{mul_fp_bls12_381, add_fp_bls12_381_ptr, neg_fp_bls12_381_ptr, mul_fp_bls12_381_ptr, square_fp_bls12_381_ptr, inv_fp_bls12_381_ptr, sqrt_fp_bls12_381_ptr, sub_fp_bls12_381_ptr},
-};
+use ziskos::zisklib::{mul_fp_bls12_381, add_fp_bls12_381_ptr, neg_fp_bls12_381_ptr, mul_fp_bls12_381_ptr, square_fp_bls12_381_ptr, inv_fp_bls12_381_ptr, sqrt_fp_bls12_381_ptr, sub_fp_bls12_381_ptr};
 
 // The internal representation of this type is six 64-bit unsigned
 // integers in little-endian order. `Fp` values are always in

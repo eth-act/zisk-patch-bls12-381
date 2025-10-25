@@ -19,9 +19,7 @@ use {
 };
 
 #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))]
-use {
-    ziskos::{mul_fp2_bls12_381_ptr, square_fp2_bls12_381_ptr, add_fp2_bls12_381_ptr, sub_fp2_bls12_381_ptr, neg_fp2_bls12_381_ptr, inv_fp2_bls12_381_ptr},
-};
+use ziskos::zisklib::{mul_fp2_bls12_381_ptr, square_fp2_bls12_381_ptr, add_fp2_bls12_381_ptr, sub_fp2_bls12_381_ptr, neg_fp2_bls12_381_ptr, inv_fp2_bls12_381_ptr};
 
 #[derive(Copy, Clone)]
 #[repr(C)] // NOTE: this is technically required for ensuring the memory layout used in the zkvm precompiles is valid
