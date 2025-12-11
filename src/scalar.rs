@@ -12,7 +12,7 @@ cfg_if! {
         use sp1_lib::sys_bigint;
         use sp1_lib::{io::{hint_slice, read_vec}, unconstrained};
     } else if #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))] {
-        use ziskos::zisklib::{add_fr_bls12_381_ptr, mul_fr_bls12_381_ptr, square_fr_bls12_381_ptr, sub_fr_bls12_381_ptr, neg_fr_bls12_381_ptr, dbl_fr_bls12_381_ptr};
+        use crate::zisk;
     }
 }
 
@@ -287,7 +287,7 @@ impl Scalar {
     pub fn double(&self) -> Scalar {
         let mut out = self.clone();
         unsafe {
-            dbl_fr_bls12_381_ptr(out.0.as_mut_ptr() as *mut u64);
+            zisk::dbl_fr_bls12_381_c(out.0.as_mut_ptr() as *mut u64);
         }
         out
     }
@@ -420,7 +420,7 @@ impl Scalar {
             } else if #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))] {
                 let mut out = self.clone();
                 unsafe {
-                    square_fr_bls12_381_ptr(out.0.as_mut_ptr() as *mut u64);
+                    zisk::square_fr_bls12_381_c(out.0.as_mut_ptr() as *mut u64);
                 }
                 out.mul_r_inv_internal();
                 out
@@ -712,7 +712,7 @@ impl Scalar {
                 }
             } else if #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))] {
                 unsafe {
-                    mul_fr_bls12_381_ptr(self.0.as_mut_ptr() as *mut u64, R_INV.as_ptr() as *const u64);
+                    zisk::mul_fr_bls12_381_c(self.0.as_mut_ptr() as *mut u64, R_INV.as_ptr() as *const u64);
                 }
             }
         }
@@ -777,7 +777,7 @@ impl Scalar {
             } else if #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))] {
                 let mut out = self.clone();
                 unsafe {
-                    mul_fr_bls12_381_ptr(out.0.as_mut_ptr() as *mut u64, rhs.0.as_ptr() as *const u64);
+                    zisk::mul_fr_bls12_381_c(out.0.as_mut_ptr() as *mut u64, rhs.0.as_ptr() as *const u64);
                 }
                 out.mul_r_inv_internal();
                 out
@@ -811,7 +811,7 @@ impl Scalar {
     pub fn sub(&self, rhs: &Self) -> Self {
         let mut out = self.clone();
         unsafe {
-            sub_fr_bls12_381_ptr(out.0.as_mut_ptr() as *mut u64, rhs.0.as_ptr() as *const u64);
+            zisk::sub_fr_bls12_381_c(out.0.as_mut_ptr() as *mut u64, rhs.0.as_ptr() as *const u64);
         }
         out
     }
@@ -837,7 +837,7 @@ impl Scalar {
     pub fn add(&self, rhs: &Self) -> Self {
         let mut out = self.clone();
         unsafe {
-            add_fr_bls12_381_ptr(out.0.as_mut_ptr() as *mut u64, rhs.0.as_ptr() as *const u64);
+            zisk::add_fr_bls12_381_c(out.0.as_mut_ptr() as *mut u64, rhs.0.as_ptr() as *const u64);
         }
         out
     }
@@ -866,7 +866,7 @@ impl Scalar {
     pub fn neg(&self) -> Self {
         let mut out = self.clone();
         unsafe {
-            neg_fr_bls12_381_ptr(out.0.as_mut_ptr() as *mut u64);
+            zisk::neg_fr_bls12_381_c(out.0.as_mut_ptr() as *mut u64);
         }
         out
     }

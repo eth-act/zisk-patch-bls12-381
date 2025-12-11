@@ -88,3 +88,6 @@ pub(crate) use digest::generic_array;
 
 #[cfg(feature = "experimental")]
 pub mod hash_to_curve;
+
+#[cfg(all(target_os = "zkvm", target_vendor = "zisk"))]
+pub mod zisk;

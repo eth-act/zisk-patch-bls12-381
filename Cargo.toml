@@ -30,11 +30,6 @@ hex = { version = "0.4", optional = true, default-features = false, features = [
 [target.'cfg(all(target_os = "zkvm", target_vendor = "succinct"))'.dependencies]
 sp1-lib = { version = "4.0.0", default-features = false }
 
-[target.'cfg(all(target_os = "zkvm", target_vendor = "zisk"))'.dependencies]
-ziskos = { git = "https://github.com/0xPolygonHermez/zisk.git", branch = "fix/bls" }
-# Local development
-# ziskos = { path = "../../zisk/ziskos/entrypoint" }
-
 [dev-dependencies]
 csv = ">= 1.0, < 1.2" # csv 1.2 has MSRV 1.60
 criterion = "0.3"

@@ -19,7 +19,7 @@ use {
 };
 
 #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))]
-use ziskos::zisklib::{mul_fp2_bls12_381_ptr, square_fp2_bls12_381_ptr, add_fp2_bls12_381_ptr, sub_fp2_bls12_381_ptr, neg_fp2_bls12_381_ptr, inv_fp2_bls12_381_ptr};
+use crate::zisk;
 
 #[derive(Copy, Clone)]
 #[repr(C)] // NOTE: this is technically required for ensuring the memory layout used in the zkvm precompiles is valid
@@ -332,7 +332,7 @@ impl Fp2 {
             } else if #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))] {
                 let mut out = self.clone();
                 unsafe {
-                    square_fp2_bls12_381_ptr(out.c0.0.as_mut_ptr() as *mut u64);
+                    zisk::square_fp2_bls12_381_c(out.c0.0.as_mut_ptr() as *mut u64);
                 }
                 out.mul_r_inv_internal();
                 out
@@ -386,7 +386,7 @@ impl Fp2 {
             } else if #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))] {
                 let mut out = self.clone();
                 unsafe {
-                    mul_fp2_bls12_381_ptr(out.c0.0.as_mut_ptr() as *mut u64, rhs.c0.0.as_ptr() as *const u64);
+                    zisk::mul_fp2_bls12_381_c(out.c0.0.as_mut_ptr() as *mut u64, rhs.c0.0.as_ptr() as *const u64);
                 }
                 out.mul_r_inv_internal();
                 out
@@ -437,7 +437,7 @@ impl Fp2 {
             } else if #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))] {
                 let mut out = self.clone();
                 unsafe {
-                    add_fp2_bls12_381_ptr(out.c0.0.as_mut_ptr() as *mut u64, rhs.c0.0.as_ptr() as *const u64);
+                    zisk::add_fp2_bls12_381_c(out.c0.0.as_mut_ptr() as *mut u64, rhs.c0.0.as_ptr() as *const u64);
                 }
                 out
             } else {
@@ -477,7 +477,7 @@ impl Fp2 {
             } else if #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))] {
                 let mut out = self.clone();
                 unsafe {
-                    sub_fp2_bls12_381_ptr(out.c0.0.as_mut_ptr() as *mut u64, rhs.c0.0.as_ptr() as *const u64);
+                    zisk::sub_fp2_bls12_381_c(out.c0.0.as_mut_ptr() as *mut u64, rhs.c0.0.as_ptr() as *const u64);
                 }
                 out
             } else {
@@ -508,7 +508,7 @@ impl Fp2 {
             } else if #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))] {
                 let mut out = self.clone();
                 unsafe {
-                    neg_fp2_bls12_381_ptr(out.c0.0.as_mut_ptr() as *mut u64);
+                    zisk::neg_fp2_bls12_381_c(out.c0.0.as_mut_ptr() as *mut u64);
                 }
                 out
             }  else {
@@ -713,7 +713,7 @@ impl Fp2 {
                 let mut out = self.clone();
                 out.mul_r_inv_internal();
                 unsafe {
-                    inv_fp2_bls12_381_ptr(out.c0.0.as_mut_ptr() as *mut u64);
+                    zisk::inv_fp2_bls12_381_c(out.c0.0.as_mut_ptr() as *mut u64);
                 }
                 out.mul_r_internal();
                 CtOption::new(out, Choice::from(1u8))

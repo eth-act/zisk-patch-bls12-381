@@ -18,7 +18,7 @@ use {
 };
 
 #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))]
-use ziskos::zisklib::{mul_fp_bls12_381, add_fp_bls12_381_ptr, neg_fp_bls12_381_ptr, mul_fp_bls12_381_ptr, square_fp_bls12_381_ptr, inv_fp_bls12_381_ptr, sqrt_fp_bls12_381_ptr, sub_fp_bls12_381_ptr};
+use crate::zisk;
 
 // The internal representation of this type is six 64-bit unsigned
 // integers in little-endian order. `Fp` values are always in
@@ -436,12 +436,11 @@ impl Fp {
                 let mut out = self.clone();
                 out.mul_r_inv_internal();
 
-                let mut is_qr: u8 = 0;
-                unsafe {
-                    sqrt_fp_bls12_381_ptr(out.0.as_mut_ptr() as *mut u64, &mut is_qr as *mut u8);
-                }
+                let is_qr = unsafe {
+                    zisk::sqrt_fp_bls12_381_c(out.0.as_mut_ptr() as *mut u64)
+                };
 
-                if is_qr == 1 {
+                if is_qr {
                     out.mul_r_internal();
                     CtOption::new(out, Choice::from(1u8))
                 } else {
@@ -496,7 +495,7 @@ impl Fp {
                 let mut out = self.clone();
                 out.mul_r_inv_internal();
                 unsafe {
-                    inv_fp_bls12_381_ptr(out.0.as_mut_ptr() as *mut u64);
+                    zisk::inv_fp_bls12_381_c(out.0.as_mut_ptr() as *mut u64);
                 }
                 out.mul_r_internal();
 
@@ -566,7 +565,7 @@ impl Fp {
             } else if #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))] {
                 let mut out = self.clone();
                 unsafe {
-                    add_fp_bls12_381_ptr(out.0.as_mut_ptr() as *mut u64, rhs.0.as_ptr() as *const u64);
+                    zisk::add_fp_bls12_381_c(out.0.as_mut_ptr() as *mut u64, rhs.0.as_ptr() as *const u64);
                 }
                 out
             } else {
@@ -612,7 +611,7 @@ impl Fp {
             } else if #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))] {
                 let mut out = self.clone();
                 unsafe {
-                    neg_fp_bls12_381_ptr(out.0.as_mut_ptr() as *mut u64);
+                    zisk::neg_fp_bls12_381_c(out.0.as_mut_ptr() as *mut u64);
                 }
                 out
             } else {
@@ -644,7 +643,7 @@ impl Fp {
             } else if #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))] {
                 let mut out = self.clone();
                 unsafe {
-                    sub_fp_bls12_381_ptr(out.0.as_mut_ptr() as *mut u64, rhs.0.as_ptr() as *const u64);
+                    zisk::sub_fp_bls12_381_c(out.0.as_mut_ptr() as *mut u64, rhs.0.as_ptr() as *const u64);
                 }
                 out
             } else {
@@ -885,7 +884,7 @@ impl Fp {
             }  else if #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))] {
                 let mut out = self.clone();
                 unsafe {
-                    mul_fp_bls12_381_ptr(out.0.as_mut_ptr() as *mut u64, rhs.0.as_ptr() as *const u64);
+                    zisk::mul_fp_bls12_381_c(out.0.as_mut_ptr() as *mut u64, rhs.0.as_ptr() as *const u64);
                 }
                 out.mul_r_inv_internal();
                 out
@@ -911,7 +910,7 @@ impl Fp {
                 }
             } else if #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))] {
                 unsafe {
-                    mul_fp_bls12_381_ptr(self.0.as_mut_ptr() as *mut u64, R_INV.0.as_ptr() as *const u64);
+                    zisk::mul_fp_bls12_381_c(self.0.as_mut_ptr() as *mut u64, R_INV.0.as_ptr() as *const u64);
                 }
             }
         }
@@ -920,7 +919,11 @@ impl Fp {
     #[inline]
     #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))]
     pub fn mul_r_inv(&self) -> Fp {
-        Fp(mul_fp_bls12_381(&self.0, &R_INV.0))
+        let mut out = self.clone();
+        unsafe {
+            zisk::mul_fp_bls12_381_c(out.0.as_mut_ptr() as *mut u64, R_INV.0.as_ptr() as *const u64);
+        }
+        out
     }
 
     /// Internal function to multiply the internal representation by `R`, equivalent to transforming from
@@ -936,7 +939,7 @@ impl Fp {
                 }
             } else if #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))] {
                 unsafe {
-                    mul_fp_bls12_381_ptr(self.0.as_mut_ptr() as *mut u64, R.0.as_ptr() as *const u64);
+                    zisk::mul_fp_bls12_381_c(self.0.as_mut_ptr() as *mut u64, R.0.as_ptr() as *const u64);
                 }
             }
         }
@@ -1019,7 +1022,7 @@ impl Fp {
             } else if #[cfg(all(target_os = "zkvm", target_vendor = "zisk"))] {
                 let mut out = self.clone();
                 unsafe {
-                    square_fp_bls12_381_ptr(out.0.as_mut_ptr() as *mut u64);
+                    zisk::square_fp_bls12_381_c(out.0.as_mut_ptr() as *mut u64);
                 }
                 out.mul_r_inv_internal();
                 out
